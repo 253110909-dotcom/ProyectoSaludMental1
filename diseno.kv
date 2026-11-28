@@ -1,0 +1,1210 @@
+ScreenManager:
+    LoginScreen:
+    RegisterScreen:
+    HomeScreen:
+    MoodRegisterScreen:
+    ExercisesScreen:
+    ExerciseDetailScreen:
+    GroundingScreen:
+    MuscularScreen:
+    ActivitiesScreen:
+    ChatScreen:
+    ProfileScreen:
+    SettingsScreen:
+    RecoveryScreen:
+
+# -------------------------------------------------------------
+# COMPONENTE REUTILIZABLE: BARRA INFERIOR DE NAVEGACIÓN
+# -------------------------------------------------------------
+<BarraNavegacion@MDCard>:
+    pantalla_actual: ''
+    size_hint_y: None
+    height: "58dp"
+    elevation: 4
+    radius: [0,]
+    md_bg_color: app.theme_cls.bg_light
+    padding: ["4dp", "4dp", "4dp", "4dp"]
+
+    MDBoxLayout:
+        orientation: 'horizontal'
+
+        # BOTÓN INICIO
+        MDBoxLayout:
+            orientation: 'vertical'
+            MDIconButton:
+                icon: 'home'
+                pos_hint: {"center_x": .5}
+                theme_text_color: "Custom"
+                text_color: app.theme_cls.primary_color if root.pantalla_actual == 'home' else (0.5, 0.5, 0.5, 1)
+                on_release: app.root.current = 'home'
+            MDLabel:
+                text: 'Inicio'
+                font_style: 'Overline'
+                halign: 'center'
+                theme_text_color: "Custom"
+                text_color: app.theme_cls.primary_color if root.pantalla_actual == 'home' else (0.5, 0.5, 0.5, 1)
+
+        # BOTÓN EJERCICIOS
+        MDBoxLayout:
+            orientation: 'vertical'
+            MDIconButton:
+                icon: 'leaf'
+                pos_hint: {"center_x": .5}
+                theme_text_color: "Custom"
+                text_color: app.theme_cls.primary_color if root.pantalla_actual == 'exercises' else (0.5, 0.5, 0.5, 1)
+                on_release: app.root.current = 'exercises'
+            MDLabel:
+                text: 'Ejercicios'
+                font_style: 'Overline'
+                halign: 'center'
+                theme_text_color: "Custom"
+                text_color: app.theme_cls.primary_color if root.pantalla_actual == 'exercises' else (0.5, 0.5, 0.5, 1)
+
+        # BOTÓN ACTIVIDADES
+        MDBoxLayout:
+            orientation: 'vertical'
+            MDIconButton:
+                icon: 'balloon'
+                pos_hint: {"center_x": .5}
+                theme_text_color: "Custom"
+                text_color: app.theme_cls.primary_color if root.pantalla_actual == 'activities' else (0.5, 0.5, 0.5, 1)
+                on_release: app.root.current = 'activities'
+            MDLabel:
+                text: 'Actividades'
+                font_style: 'Overline'
+                halign: 'center'
+                theme_text_color: "Custom"
+                text_color: app.theme_cls.primary_color if root.pantalla_actual == 'activities' else (0.5, 0.5, 0.5, 1)
+
+        # BOTÓN CHAT
+        MDBoxLayout:
+            orientation: 'vertical'
+            MDIconButton:
+                icon: 'message-text'
+                pos_hint: {"center_x": .5}
+                theme_text_color: "Custom"
+                text_color: app.theme_cls.primary_color if root.pantalla_actual == 'chat' else (0.5, 0.5, 0.5, 1)
+                on_release: app.root.current = 'chat'
+            MDLabel:
+                text: 'Chat'
+                font_style: 'Overline'
+                halign: 'center'
+                theme_text_color: "Custom"
+                text_color: app.theme_cls.primary_color if root.pantalla_actual == 'chat' else (0.5, 0.5, 0.5, 1)
+
+        # BOTÓN PERFIL
+        MDBoxLayout:
+            orientation: 'vertical'
+            MDIconButton:
+                icon: 'account'
+                pos_hint: {"center_x": .5}
+                theme_text_color: "Custom"
+                text_color: app.theme_cls.primary_color if root.pantalla_actual == 'profile' else (0.5, 0.5, 0.5, 1)
+                on_release: app.root.current = 'profile'
+            MDLabel:
+                text: 'Perfil'
+                font_style: 'Overline'
+                halign: 'center'
+                theme_text_color: "Custom"
+                text_color: app.theme_cls.primary_color if root.pantalla_actual == 'profile' else (0.5, 0.5, 0.5, 1)
+
+# -------------------------------------------------------------
+# 1. LOGIN
+# -------------------------------------------------------------
+<LoginScreen>:
+    name: 'login'
+    MDBoxLayout:
+        orientation: 'vertical'
+        padding: "24dp"
+        spacing: "16dp"
+
+        Widget:
+            size_hint_y: None
+            height: "20dp"
+
+        MDIcon:
+            icon: "flower-lotus"
+            font_size: "64sp"
+            pos_hint: {"center_x": .5}
+            theme_text_color: "Custom"
+            text_color: app.theme_cls.primary_color
+
+        MDLabel:
+            text: "MindCare"
+            font_style: "H4"
+            bold: True
+            halign: "center"
+            theme_text_color: "Custom"
+            text_color: app.theme_cls.primary_color
+
+        MDLabel:
+            text: "Tu bienestar mental, también importa"
+            font_style: "Subtitle1"
+            halign: "center"
+            theme_text_color: "Secondary"
+
+        Widget:
+            size_hint_y: None
+            height: "20dp"
+
+        MDTextField:
+            id: input_login_email
+            hint_text: "Correo electrónico"
+            icon_right: "email"
+            mode: "rectangle"
+
+        MDTextField:
+            id: input_login_pass
+            hint_text: "Contraseña"
+            icon_right: "eye-off"
+            password: True
+            mode: "rectangle"
+
+        MDRaisedButton:
+            text: "Iniciar sesión"
+            size_hint_x: 1
+            height: "48dp"
+            on_release: root.iniciar_sesion(input_login_email.text, input_login_pass.text)
+
+        MDFlatButton:
+            text: "¿No tienes una cuenta? Regístrate"
+            pos_hint: {"center_x": .5}
+            on_release: root.ir_a_pantalla('register')
+
+        Widget:
+
+# -------------------------------------------------------------
+# 2. REGISTRO
+# -------------------------------------------------------------
+<RegisterScreen>:
+    name: 'register'
+    MDBoxLayout:
+        orientation: 'vertical'
+        padding: "24dp"
+        spacing: "16dp"
+
+        MDTopAppBar:
+            title: "Crear Cuenta"
+            left_action_items: [["arrow-left", lambda x: root.ir_a_login()]]
+            elevation: 0
+
+        MDTextField:
+            id: input_reg_nombre
+            hint_text: "Nombre completo"
+            icon_right: "account"
+            mode: "rectangle"
+
+        MDTextField:
+            id: input_reg_email
+            hint_text: "Correo electrónico"
+            icon_right: "email"
+            mode: "rectangle"
+
+        MDTextField:
+            id: input_reg_pass
+            hint_text: "Contraseña"
+            icon_right: "lock"
+            password: True
+            mode: "rectangle"
+
+        MDRaisedButton:
+            text: "Crear cuenta"
+            size_hint_x: 1
+            height: "48dp"
+            on_release: root.registrar_cuenta(input_reg_nombre.text, input_reg_email.text, input_reg_pass.text)
+
+        Widget:
+
+# -------------------------------------------------------------
+# 3. PANTALLA PRINCIPAL (INICIO)
+# -------------------------------------------------------------
+<HomeScreen>:
+    name: 'home'
+    MDBoxLayout:
+        orientation: 'vertical'
+
+        MDTopAppBar:
+            title: f"Hola, {root.nombre_usuario} "
+            right_action_items: [["alert-decagram", lambda x: root.activar_boton_panico()], ["cog", lambda x: root.ir_a_pantalla('settings')]]
+            elevation: 0
+
+        ScrollView:
+            MDBoxLayout:
+                orientation: 'vertical'
+                padding: ["16dp", "12dp", "16dp", "16dp"]
+                spacing: "12dp"
+                size_hint_y: None
+                height: self.minimum_height
+
+                MDCard:
+                    padding: "8dp"
+                    size_hint_y: None
+                    height: "42dp"
+                    md_bg_color: 1, 0.94, 0.88, 1
+                    radius: [8,]
+
+                    MDLabel:
+                        id: lbl_racha_home
+                        text: "🔥 1 Días de Racha"
+                        bold: True
+                        halign: "center"
+                        theme_text_color: "Custom"
+                        text_color: 0.9, 0.4, 0, 1
+
+                MDRaisedButton:
+                    text: "🚨 ¿NECESITAS AYUDA URGENTE? (PÁNICO)"
+                    md_bg_color: 0.85, 0.2, 0.2, 1
+                    size_hint_x: 1
+                    height: "44dp"
+                    on_release: root.activar_boton_panico()
+
+                MDLabel:
+                    text: "¿Cómo te sientes hoy?"
+                    font_style: "Subtitle1"
+                    bold: True
+                    size_hint_y: None
+                    height: "28dp"
+
+                MDBoxLayout:
+                    orientation: 'horizontal'
+                    spacing: "8dp"
+                    size_hint_y: None
+                    height: "48dp"
+
+                    MDIconButton:
+                        icon: "emoticon-happy-outline"
+                        user_font_size: "30sp"
+                        on_release: root.ir_a_pantalla('mood_register')
+                    MDIconButton:
+                        icon: "emoticon-neutral-outline"
+                        user_font_size: "30sp"
+                        on_release: root.ir_a_pantalla('mood_register')
+                    MDIconButton:
+                        icon: "emoticon-sad-outline"
+                        user_font_size: "30sp"
+                        on_release: root.ir_a_pantalla('mood_register')
+                    MDIconButton:
+                        icon: "emoticon-angry-outline"
+                        user_font_size: "30sp"
+                        on_release: root.ir_a_pantalla('mood_register')
+
+                MDCard:
+                    orientation: 'vertical'
+                    padding: "12dp"
+                    spacing: "4dp"
+                    size_hint_y: None
+                    height: "115dp"
+                    md_bg_color: 0.92, 0.90, 0.98, 1
+                    radius: [10,]
+
+                    MDLabel:
+                        text: "🤖 Tu asistente IA"
+                        font_style: "Subtitle1"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: 0.1, 0.1, 0.2, 1
+
+                    MDLabel:
+                        text: "Estoy aquí para escucharte y ayudarte a encontrar la calma."
+                        font_style: "Caption"
+                        theme_text_color: "Custom"
+                        text_color: 0.2, 0.2, 0.3, 1
+
+                    MDRaisedButton:
+                        text: "Hablar ahora"
+                        pos_hint: {"right": 1}
+                        height: "32dp"
+                        on_release: root.ir_a_pantalla('chat')
+
+                MDLabel:
+                    text: "Ejercicios Recomendados"
+                    font_style: "Subtitle1"
+                    bold: True
+                    size_hint_y: None
+                    height: "28dp"
+
+                MDCard:
+                    orientation: 'horizontal'
+                    padding: "10dp"
+                    spacing: "10dp"
+                    size_hint_y: None
+                    height: "70dp"
+                    on_release: root.ir_a_pantalla('exercise_detail')
+
+                    MDIcon:
+                        icon: "lungs" 
+                        font_size: "32sp"
+                        pos_hint: {"center_y": .5}
+
+                    MDBoxLayout:
+                        orientation: 'vertical'
+                        pos_hint: {"center_y": .5}
+
+                        MDLabel:
+                            text: "Respiración 4-7-8"
+                            bold: True
+
+                        MDLabel:
+                            text: "Ideal para la ansiedad e insomnio (5 min)"
+                            font_style: "Caption"
+
+                MDCard:
+                    orientation: 'horizontal'
+                    padding: "10dp"
+                    spacing: "10dp"
+                    size_hint_y: None
+                    height: "70dp"
+                    md_bg_color: 0.90, 0.97, 0.92, 1
+                    radius: [10,]
+                    on_release: root.ir_a_pantalla('recovery')
+
+                    MDIcon:
+                        icon: "shield-check"
+                        font_size: "32sp"
+                        theme_text_color: "Custom"
+                        text_color: 0.2, 0.6, 0.3, 1
+                        pos_hint: {"center_y": .5}
+
+                    MDBoxLayout:
+                        orientation: 'vertical'
+                        pos_hint: {"center_y": .5}
+
+                        MDLabel:
+                            text: "Mi Recuperación (Sobriedad)"
+                            bold: True
+                            theme_text_color: "Custom"
+                            text_color: 0.1, 0.3, 0.1, 1
+
+                        MDLabel:
+                            text: "Contador de tiempo limpio y apoyo en crisis"
+                            font_style: "Caption"
+                            theme_text_color: "Custom"
+                            text_color: 0.2, 0.4, 0.2, 1
+
+        BarraNavegacion:
+            pantalla_actual: 'home'
+
+# -------------------------------------------------------------
+# 4. REGISTRO DE ÁNIMO
+# -------------------------------------------------------------
+<MoodRegisterScreen>:
+    name: 'mood_register'
+    MDBoxLayout:
+        orientation: 'vertical'
+
+        MDTopAppBar:
+            title: "Registro de ánimo"
+            left_action_items: [["arrow-left", lambda x: root.ir_a_pantalla('home')]]
+            elevation: 0
+
+        ScrollView:
+            MDBoxLayout:
+                orientation: 'vertical'
+                padding: "20dp"
+                spacing: "16dp"
+                size_hint_y: None
+                height: self.minimum_height
+
+                MDLabel:
+                    text: "¿Qué está desencadenando esto?"
+                    font_style: "Subtitle2"
+                    theme_text_color: "Secondary"
+                    size_hint_y: None
+                    height: "24dp"
+
+                MDBoxLayout:
+                    orientation: 'horizontal'
+                    spacing: "8dp"
+                    size_hint_y: None
+                    height: "40dp"
+                    MDRoundFlatButton:
+                        text: "Escuela"
+                    MDRoundFlatButton:
+                        text: "Trabajo"
+                    MDRoundFlatButton:
+                        text: "Familia"
+
+                MDTextField:
+                    hint_text: "Desahógate un poco más aquí (opcional)..."
+                    multiline: True
+                    max_text_length: 200
+                    mode: "rectangle"
+
+                MDRaisedButton:
+                    text: "Guardar registro"
+                    size_hint_x: 1
+                    height: "48dp"
+                    on_release: root.ir_a_pantalla('home')
+
+# -------------------------------------------------------------
+# 5. CATÁLOGO DE EJERCICIOS
+# -------------------------------------------------------------
+<ExercisesScreen>:
+    name: 'exercises'
+    MDBoxLayout:
+        orientation: 'vertical'
+
+        MDTopAppBar:
+            title: "Ejercicios de Salud Mental"
+            elevation: 0
+
+        ScrollView:
+            MDBoxLayout:
+                orientation: 'vertical'
+                padding: "16dp"
+                spacing: "12dp"
+                size_hint_y: None
+                height: self.minimum_height
+
+                MDCard:
+                    padding: "12dp"
+                    size_hint_y: None
+                    height: "70dp"
+                    on_release: root.ir_a_pantalla('exercise_detail')
+                    MDLabel:
+                        text: "🫁 Respiración 4-7-8 (Ansiedad / Crisis)"
+                        bold: True
+
+                MDCard:
+                    padding: "12dp"
+                    size_hint_y: None
+                    height: "70dp"
+                    on_release: root.ir_a_pantalla('grounding_detail')
+                    MDLabel:
+                        text: "👁️ Anclaje 5-4-3-2-1 (Pánico / Grounding)"
+                        bold: True
+
+                MDCard:
+                    padding: "12dp"
+                    size_hint_y: None
+                    height: "70dp"
+                    on_release: root.ir_a_pantalla('muscular_detail')
+                    MDLabel:
+                        text: "💪 Relajación Muscular Progresiva (Estrés)"
+                        bold: True
+
+                MDLabel:
+                    text: "🎧 Sonidos Relajantes"
+                    font_style: "Subtitle1"
+                    bold: True
+                    size_hint_y: None
+                    height: "28dp"
+
+                MDCard:
+                    orientation: 'vertical'
+                    padding: "14dp"
+                    spacing: "10dp"
+                    size_hint_y: None
+                    height: "155dp"
+                    md_bg_color: 0.92, 0.95, 0.98, 1
+                    radius: [12,]
+
+                    MDLabel:
+                        id: lbl_sonido_actual
+                        text: "Elige un sonido ambiental para relajarte"
+                        font_style: "Caption"
+                        halign: "center"
+                        theme_text_color: "Custom"
+                        text_color: 0.1, 0.2, 0.3, 1
+
+                    MDBoxLayout:
+                        orientation: 'horizontal'
+                        spacing: "8dp"
+                        adaptive_height: True
+                        pos_hint: {"center_x": .5}
+
+                        MDRaisedButton:
+                            text: "Lluvia"
+                            on_release: root.reproducir_sonido("C:/Users/brian/Downloads/Sonidos/Cancion 1.mp4", "Lluvia suave")
+
+                        MDRaisedButton:
+                            text: "Bosque"
+                            on_release: root.reproducir_sonido("C:/Users/brian/Downloads/Sonidos/Cancion 2.mp4", "Bosque")
+
+                        MDRaisedButton:
+                            text: "Piano"
+                            on_release: root.reproducir_sonido("C:/Users/brian/Downloads/Sonidos/Cancion 3.mp4", "Piano relajante")
+                            
+                    MDFlatButton:
+                        text: "DETENER AUDIO"
+                        pos_hint: {"center_x": .5}
+                        theme_text_color: "Custom"
+                        text_color: 0.8, 0.2, 0.2, 1
+                        on_release: root.detener_sonido()
+
+        BarraNavegacion:
+            pantalla_actual: 'exercises'
+
+# -------------------------------------------------------------
+# 6. DETALLE: RESPIRACIÓN 4-7-8
+# -------------------------------------------------------------
+<ExerciseDetailScreen>:
+    name: 'exercise_detail'
+    MDBoxLayout:
+        orientation: 'vertical'
+
+        MDTopAppBar:
+            title: "Respiración 4-7-8"
+            left_action_items: [["arrow-left", lambda x: root.regresar()]]
+            elevation: 0
+
+        MDBoxLayout:
+            orientation: 'vertical'
+            padding: "24dp"
+            spacing: "20dp"
+
+            MDLabel:
+                id: lbl_instruccion
+                text: "Presiona Comenzar para iniciar la sesión"
+                halign: "center"
+                font_style: "Subtitle1"
+
+            Widget:
+
+            MDLabel:
+                id: lbl_contador
+                text: "4-7-8"
+                font_style: "H2"
+                bold: True
+                halign: "center"
+                theme_text_color: "Custom"
+                text_color: app.theme_cls.primary_color
+
+            Widget:
+
+            MDRaisedButton:
+                id: btn_inicio
+                text: "COMENZAR"
+                size_hint_x: .8
+                height: "50dp"
+                pos_hint: {"center_x": .5}
+                on_release: root.iniciar_ejercicio()
+
+# -------------------------------------------------------------
+# 6B. DETALLE: ANCLAJE 5-4-3-2-1
+# -------------------------------------------------------------
+<GroundingScreen>:
+    name: 'grounding_detail'
+    MDBoxLayout:
+        orientation: 'vertical'
+
+        MDTopAppBar:
+            title: "Anclaje 5-4-3-2-1"
+            left_action_items: [["arrow-left", lambda x: root.ir_a_pantalla('exercises')]]
+            elevation: 0
+
+        MDBoxLayout:
+            orientation: 'vertical'
+            padding: "24dp"
+            spacing: "16dp"
+
+            MDLabel:
+                id: lbl_paso_num
+                text: "Paso 1 de 5"
+                font_style: "Subtitle2"
+                theme_text_color: "Secondary"
+                halign: "center"
+                size_hint_y: None
+                height: "24dp"
+
+            MDCard:
+                orientation: 'vertical'
+                padding: "16dp"
+                spacing: "12dp"
+                size_hint_y: None
+                height: "180dp"
+                md_bg_color: 0.92, 0.90, 0.98, 1
+
+                MDLabel:
+                    id: lbl_paso_titulo
+                    text: "👁️ Observa 5 cosas"
+                    font_style: "H6"
+                    bold: True
+                    theme_text_color: "Custom"
+                    text_color: 0.1, 0.1, 0.2, 1
+
+                MDLabel:
+                    id: lbl_paso_desc
+                    text: "Mencionas 5 objetos visuales que veas ahora mismo a tu alrededor."
+                    font_style: "Body1"
+                    theme_text_color: "Custom"
+                    text_color: 0.2, 0.2, 0.3, 1
+
+            Widget:
+
+            MDRaisedButton:
+                text: "SIGUIENTE PASO ➔"
+                size_hint_x: .8
+                height: "50dp"
+                pos_hint: {"center_x": .5}
+                on_release: root.siguiente_paso()
+
+# -------------------------------------------------------------
+# 6C. DETALLE: RELAJACIÓN MUSCULAR
+# -------------------------------------------------------------
+<MuscularScreen>:
+    name: 'muscular_detail'
+    MDBoxLayout:
+        orientation: 'vertical'
+
+        MDTopAppBar:
+            title: "Relajación Muscular"
+            left_action_items: [["arrow-left", lambda x: root.regresar()]]
+            elevation: 0
+
+        MDBoxLayout:
+            orientation: 'vertical'
+            padding: "24dp"
+            spacing: "20dp"
+
+            MDLabel:
+                id: lbl_instruccion_muscular
+                text: "Presiona Comenzar para guiar la relajación"
+                halign: "center"
+                font_style: "Subtitle1"
+
+            Widget:
+
+            MDLabel:
+                id: lbl_contador_muscular
+                text: "Relajación"
+                font_style: "H3"
+                bold: True
+                halign: "center"
+                theme_text_color: "Custom"
+                text_color: app.theme_cls.primary_color
+
+            Widget:
+
+            MDRaisedButton:
+                id: btn_inicio_muscular
+                text: "COMENZAR"
+                size_hint_x: .8
+                height: "50dp"
+                pos_hint: {"center_x": .5}
+                on_release: root.iniciar_ejercicio()
+
+# -------------------------------------------------------------
+# 7. ACTIVIDADES INTERACTIVAS
+# -------------------------------------------------------------
+<ActivitiesScreen>:
+    name: 'activities'
+    MDBoxLayout:
+        orientation: 'vertical'
+
+        MDTopAppBar:
+            title: "Actividades Interactivas"
+            elevation: 0
+
+        ScrollView:
+            MDBoxLayout:
+                orientation: 'vertical'
+                padding: "16dp"
+                spacing: "16dp"
+                size_hint_y: None
+                height: self.minimum_height
+
+                MDLabel:
+                    text: "🎈 El Globo de las Preocupaciones"
+                    font_style: "Subtitle1"
+                    bold: True
+                    size_hint_y: None
+                    height: "28dp"
+
+                MDCard:
+                    id: globo_card
+                    orientation: 'vertical'
+                    padding: "12dp"
+                    spacing: "8dp"
+                    size_hint_y: None
+                    height: "165dp"
+                    md_bg_color: 0.90, 0.93, 0.98, 1
+                    radius: [10,]
+
+                    MDLabel:
+                        text: "Escribe lo que te está preocupando y suéltalo:"
+                        font_style: "Caption"
+                        theme_text_color: "Custom"
+                        text_color: 0.1, 0.1, 0.2, 1
+
+                    MDTextField:
+                        id: input_preocupacion
+                        hint_text: "Ej: Tengo examen mañana..."
+                        mode: "rectangle"
+                        # Colores oscuros agregados para que se lea bien
+                        text_color_normal: 0.1, 0.1, 0.1, 1
+                        hint_text_color_normal: 0.4, 0.4, 0.4, 1
+
+                    MDRaisedButton:
+                        text: "🎈 SOLTAR PENSAMIENTO"
+                        pos_hint: {"center_x": .5}
+                        on_release: root.soltar_preocupacion()
+
+                MDLabel:
+                    text: "🎴 Tarjetas de Afirmaciones"
+                    font_style: "Subtitle1"
+                    bold: True
+                    size_hint_y: None
+                    height: "28dp"
+
+                MDCard:
+                    orientation: 'vertical'
+                    padding: "16dp"
+                    spacing: "10dp"
+                    size_hint_y: None
+                    height: "145dp"
+                    md_bg_color: 0.95, 0.90, 0.96, 1
+                    radius: [10,]
+
+                    MDLabel:
+                        id: lbl_afirmacion
+                        text: "✨ Mis emociones son válidas y está bien sentirme así."
+                        font_style: "Subtitle1"
+                        bold: True
+                        halign: "center"
+                        theme_text_color: "Custom"
+                        text_color: 0.2, 0.1, 0.3, 1
+
+                    MDRaisedButton:
+                        text: "CAMBIAR AFIRMACIÓN ➔"
+                        pos_hint: {"center_x": .5}
+                        on_release: root.siguiente_afirmacion()
+
+                MDLabel:
+                    text: "🫧 Burbujas de Descompresión"
+                    font_style: "Subtitle1"
+                    bold: True
+                    size_hint_y: None
+                    height: "28dp"
+
+                MDCard:
+                    orientation: 'vertical'
+                    padding: "12dp"
+                    spacing: "10dp"
+                    size_hint_y: None
+                    height: "125dp"
+
+                    MDLabel:
+                        id: lbl_burbujas_status
+                        text: "Presiona las burbujas para liberar tensión:"
+                        font_style: "Caption"
+
+                    MDBoxLayout:
+                        orientation: 'horizontal'
+                        spacing: "8dp"
+                        pos_hint: {"center_x": .5}
+
+                        MDRaisedButton:
+                            text: "🫧 Estrés"
+                            on_release: root.explotar_burbuja(self, "Paz")
+                        MDRaisedButton:
+                            text: "🫧 Miedo"
+                            on_release: root.explotar_burbuja(self, "Calma")
+                        MDRaisedButton:
+                            text: "🫧 Dudas"
+                            on_release: root.explotar_burbuja(self, "Fuerza")
+
+                MDLabel:
+                    text: "📓 Diario de Gratitud Express"
+                    font_style: "Subtitle1"
+                    bold: True
+                    size_hint_y: None
+                    height: "28dp"
+
+                MDCard:
+                    orientation: 'vertical'
+                    padding: "12dp"
+                    spacing: "8dp"
+                    size_hint_y: None
+                    height: "155dp"
+                    md_bg_color: 0.98, 0.95, 0.90, 1
+                    radius: [10,]
+
+                    MDLabel:
+                        text: "Escribe algo positivo por lo que estés agradecido hoy:"
+                        font_style: "Caption"
+                        theme_text_color: "Custom"
+                        text_color: 0.2, 0.2, 0.1, 1
+
+                    MDTextField:
+                        id: input_gratitud
+                        hint_text: "Ej: Tuve tiempo de ver una película..."
+                        mode: "rectangle"
+                        # Colores oscuros agregados para que se lea bien
+                        text_color_normal: 0.1, 0.1, 0.1, 1
+                        hint_text_color_normal: 0.4, 0.4, 0.4, 1
+
+                    MDRaisedButton:
+                        text: "GUARDAR GRATITUD"
+                        pos_hint: {"center_x": .5}
+                        on_release: root.guardar_gratitud()
+
+        BarraNavegacion:
+            pantalla_actual: 'activities'
+
+# -------------------------------------------------------------
+# 8. CHAT INTERACTIVO
+# -------------------------------------------------------------
+<ChatScreen>:
+    name: 'chat'   
+    MDBoxLayout:
+        orientation: 'vertical'
+        MDTopAppBar:
+            title: "Hanni"  
+            left_action_items: [["arrow-left", lambda x: root.ir_a_pantalla('home')]]
+            elevation: 0
+
+        ScrollView:
+            id: scroll_chat
+            MDBoxLayout:
+                id: chat_container
+                orientation: 'vertical'
+                padding: ["12dp", "16dp", "12dp", "16dp"]
+                spacing: "12dp"
+                size_hint_y: None
+                height: self.minimum_height
+
+        MDBoxLayout:
+            size_hint_y: None
+            height: "60dp"
+            padding: ["8dp", "6dp", "8dp", "6dp"]
+            spacing: "8dp"
+
+            MDTextField:
+                id: input_mensaje
+                hint_text: "Escribe cómo te sientes..."
+                mode: "round"
+                on_text_validate: root.enviar_mensaje()
+
+            MDIconButton:
+                icon: "send"
+                theme_text_color: "Custom"
+                text_color: app.theme_cls.primary_color
+                on_release: root.enviar_mensaje()
+
+# -------------------------------------------------------------
+# 9. MI PERFIL Y PROGRESO
+# -------------------------------------------------------------
+<ProfileScreen>:
+    name: 'profile'
+    MDBoxLayout:
+        orientation: 'vertical'
+
+        MDTopAppBar:
+            title: "Mi Cuenta y Progreso"
+            right_action_items: [["cog", lambda x: root.ir_a_pantalla('settings')]]
+            elevation: 0
+
+        ScrollView:
+            MDBoxLayout:
+                orientation: 'vertical'
+                padding: "16dp"
+                spacing: "14dp"
+                size_hint_y: None
+                height: self.minimum_height
+
+                MDCard:
+                    orientation: 'vertical'
+                    padding: "16dp"
+                    spacing: "6dp"
+                    size_hint_y: None
+                    height: "130dp"
+                    radius: [10,]
+
+                    MDIcon:
+                        icon: "account-circle"
+                        font_size: "54sp"
+                        pos_hint: {"center_x": .5}
+
+                    MDLabel:
+                        text: root.nombre_usuario
+                        font_style: "Subtitle1"
+                        bold: True
+                        halign: "center"
+
+                    MDLabel:
+                        text: root.correo_usuario
+                        halign: "center"
+                        font_style: "Caption"
+                        theme_text_color: "Secondary"
+
+                MDLabel:
+                    text: "Tu Progreso Diario"
+                    font_style: "Subtitle1"
+                    bold: True
+                    size_hint_y: None
+                    height: "28dp"
+
+                MDCard:
+                    orientation: 'vertical'
+                    padding: "12dp"
+                    spacing: "4dp"
+                    size_hint_y: None
+                    height: "70dp"
+                    md_bg_color: 1, 0.94, 0.88, 1
+
+                    MDLabel:
+                        id: lbl_racha_dias
+                        text: "🔥 Racha actual: 1 Días Consecutivos"
+                        font_style: "Subtitle1"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: 0.9, 0.4, 0, 1
+
+                MDCard:
+                    orientation: 'vertical'
+                    padding: "12dp"
+                    spacing: "4dp"
+                    size_hint_y: None
+                    height: "70dp"
+
+                    MDLabel:
+                        id: lbl_ejercicios_num
+                        text: "🏋️ Ejercicios completados: 0"
+                        bold: True
+
+                MDCard:
+                    orientation: 'vertical'
+                    padding: "12dp"
+                    spacing: "4dp"
+                    size_hint_y: None
+                    height: "100dp"
+
+                    MDLabel:
+                        id: lbl_tiempo_total
+                        text: "⏱️ Tiempo total de bienestar: 0 min"
+                        bold: True
+
+                    MDLabel:
+                        id: lbl_desglose
+                        text: "• Ejercicios: 0 min\n• Chat con IA: 0 min"
+                        font_style: "Caption"
+                        theme_text_color: "Secondary"
+
+        BarraNavegacion:
+            pantalla_actual: 'profile'
+
+# -------------------------------------------------------------
+# 10. CONFIGURACIÓN
+# -------------------------------------------------------------
+<SettingsScreen>:
+    name: 'settings'
+    MDBoxLayout:
+        orientation: 'vertical'
+
+        MDTopAppBar:
+            title: "Configuración"
+            left_action_items: [["arrow-left", lambda x: root.ir_a_pantalla('profile')]]
+            elevation: 0
+
+        ScrollView:
+            MDBoxLayout:
+                orientation: 'vertical'
+                padding: "20dp"
+                spacing: "16dp"
+                size_hint_y: None
+                height: self.minimum_height
+
+                MDLabel:
+                    text: "Notificaciones y Recordatorios"
+                    font_style: "Subtitle2"
+                    bold: True
+                    theme_text_color: "Custom"
+                    text_color: app.theme_cls.primary_color
+                    size_hint_y: None
+                    height: "24dp"
+
+                MDCard:
+                    orientation: 'vertical'
+                    padding: "12dp"
+                    spacing: "10dp"
+                    size_hint_y: None
+                    height: "110dp"
+
+                    MDBoxLayout:
+                        orientation: 'horizontal'
+                        MDLabel:
+                            text: "Recordatorios diarios"
+                            bold: True
+                        MDSwitch:
+                            active: True
+                            pos_hint: {"center_y": .5}
+
+                    MDBoxLayout:
+                        orientation: 'horizontal'
+                        MDLabel:
+                            text: "Hora de notificación"
+                            theme_text_color: "Secondary"
+                        MDFlatButton:
+                            text: "09:00 PM"
+
+                MDLabel:
+                    text: "Apariencia"
+                    font_style: "Subtitle2"
+                    bold: True
+                    theme_text_color: "Custom"
+                    text_color: app.theme_cls.primary_color
+                    size_hint_y: None
+                    height: "24dp"
+
+                MDCard:
+                    orientation: 'horizontal'
+                    padding: "12dp"
+                    size_hint_y: None
+                    height: "60dp"
+
+                    MDLabel:
+                        text: "Modo Oscuro"
+                        bold: True
+                        pos_hint: {"center_y": .5}
+                    
+                    MDSwitch:
+                        active: False
+                        pos_hint: {"center_y": .5}
+                        on_active: app.cambiar_tema(self, self.active)
+
+                MDLabel:
+                    text: "Privacidad y Seguridad"
+                    font_style: "Subtitle2"
+                    bold: True
+                    theme_text_color: "Custom"
+                    text_color: app.theme_cls.primary_color
+                    size_hint_y: None
+                    height: "24dp"
+
+                MDCard:
+                    orientation: 'vertical'
+                    padding: "12dp"
+                    spacing: "8dp"
+                    size_hint_y: None
+                    height: "80dp"
+
+                    MDRoundFlatButton:
+                        text: "🗑️ Limpiar historial de chat"
+                        size_hint_x: 1
+                        on_release: root.limpiar_historial()
+
+                MDLabel:
+                    text: "Acerca de la app"
+                    font_style: "Subtitle2"
+                    bold: True
+                    theme_text_color: "Custom"
+                    text_color: app.theme_cls.primary_color
+                    size_hint_y: None
+                    height: "24dp"
+
+                MDLabel:
+                    text: "MindCare AI v1.0.0\nHerramienta de apoyo emocional complementaria. No sustituye la atención médica especializada."
+                    font_style: "Caption"
+                    theme_text_color: "Secondary"
+                    size_hint_y: None
+                    height: "48dp"
+
+                Widget:
+                    size_hint_y: None
+                    height: "10dp"
+
+                MDRaisedButton:
+                    text: "CERRAR SESIÓN"
+                    md_bg_color: 0.85, 0.2, 0.2, 1
+                    size_hint_x: 1
+                    height: "48dp"
+                    on_release: root.ir_a_pantalla('login')
+
+
+
+<RecoveryScreen>:
+    name: 'recovery'
+    MDBoxLayout:
+        orientation: 'vertical'
+
+        MDTopAppBar:
+            title: "Mi Recuperación"
+            elevation: 0
+            left_action_items: [["arrow-left", lambda x: root.ir_a_pantalla('home')]]
+
+        ScrollView:
+            MDBoxLayout:
+                orientation: 'vertical'
+                padding: "16dp"
+                spacing: "20dp"
+                size_hint_y: None
+                height: self.minimum_height
+
+                MDCard:
+                    orientation: 'vertical'
+                    padding: "16dp"
+                    spacing: "10dp"
+                    size_hint_y: None
+                    height: "190dp"
+                    md_bg_color: 0.9, 0.98, 0.9, 1
+                    radius: [12,]
+
+                    MDLabel:
+                        text: "Tiempo en Sobriedad"
+                        font_style: "Subtitle1"
+                        bold: True
+                        halign: "center"
+                        theme_text_color: "Custom"
+                        text_color: 0.1, 0.2, 0.1, 1
+
+                    MDLabel:
+                        id: lbl_tiempo
+                        text: "0d 0h 0m 0s"
+                        font_style: "H4"
+                        bold: True
+                        halign: "center"
+                        theme_text_color: "Custom"
+                        text_color: 0.2, 0.6, 0.2, 1
+
+                    MDLabel:
+                        text: "Dinero ahorrado:"
+                        font_style: "Caption"
+                        halign: "center"
+                        theme_text_color: "Custom"
+                        text_color: 0.2, 0.3, 0.2, 1
+
+                    MDLabel:
+                        id: lbl_ahorro
+                        text: "$0.00"
+                        font_style: "H6"
+                        bold: True
+                        halign: "center"
+                        theme_text_color: "Custom"
+                        text_color: 0.1, 0.4, 0.1, 1
+
+                MDRaisedButton:
+                    text: "INICIAR MI CAMINO HOY"
+                    pos_hint: {"center_x": .5}
+                    md_bg_color: 0.3, 0.7, 0.3, 1
+                    on_release: root.configurar_inicio()
+
+                MDCard:
+                    orientation: 'vertical'
+                    padding: "16dp"
+                    spacing: "12dp"
+                    size_hint_y: None
+                    height: "130dp"
+                    md_bg_color: 0.98, 0.9, 0.9, 1
+                    radius: [12,]
+
+                    MDLabel:
+                        text: "¿Sientes un antojo fuerte?"
+                        font_style: "Subtitle2"
+                        bold: True
+                        halign: "center"
+                        theme_text_color: "Custom"
+                        text_color: 0.7, 0.1, 0.1, 1
+
+                    MDRaisedButton:
+                        text: "NECESITO DISTRAERME AHORA"
+                        md_bg_color: 0.8, 0.2, 0.2, 1
+                        pos_hint: {"center_x": .5}
+                        on_release: root.ir_a_pantalla('activities')
+
+                MDFlatButton:
+                    text: "He tenido una recaída (Reiniciar)"
+                    theme_text_color: "Custom"
+                    text_color: 0.5, 0.5, 0.5, 1
+                    pos_hint: {"center_x": .5}
+                    on_release: root.recaida()
