@@ -2,14 +2,13 @@ import webbrowser
 import threading
 import time
 import random
+from datetime import datetime
 from kivy.core.audio import SoundLoader
 from kivy.clock import Clock
-from datetime import datetime
 from kivymd.app import MDApp
 from kivy.lang import Builder
 from kivy.core.window import Window
 from kivymd.uix.screen import MDScreen
-from kivy.clock import Clock
 from kivymd.uix.dialog import MDDialog
 from kivymd.uix.button import MDFlatButton, MDRaisedButton
 from kivy.properties import StringProperty
@@ -18,28 +17,31 @@ from kivy.config import Config
 from google import genai
 from google.genai import types
 from kivy.core.text import LabelBase
-from config import API_KEY
+import database as db
+
 LabelBase.register(
     name="Roboto",
     fn_regular="C:/Windows/Fonts/seguiemj.ttf",
     fn_bold="C:/Windows/Fonts/seguiemj.ttf"
 )
 
-
-API_KEY_GEMINI = "apikey"
+API_KEY_GEMINI = ""
 Config.set('input', 'mouse', 'mouse,multitouch_on_demand')
 Window.size = (360, 640)
 Window.softinput_mode = "below_target"
 
 API_KEY_OPENAI = ""
 
+
 # =============================================================
 # GESTOR DE SESIÓN Y PROGRESO DEL USUARIO
 # =============================================================
 class UsuarioActual:
     def __init__(self):
+        self.id = None
         self.nombre = "Usuario"
         self.correo = "usuario@correo.com"
+
 
 class ControladorProgreso:
     def __init__(self):
@@ -48,6 +50,22 @@ class ControladorProgreso:
         self.segundos_ejercicios = 0
         self.segundos_chat = 0
         self.ejercicios_completados = 0
+
+    def cargar_desde_db(self, usuario_id):
+        datos = db.obtener_progreso(usuario_id)
+        if datos:
+            self.racha_dias = datos["racha_dias"]
+            self.ultima_fecha = datos["ultima_fecha"] or datetime.now().date()
+            self.segundos_ejercicios = datos["segundos_ejercicios"]
+            self.segundos_chat = datos["segundos_chat"]
+            self.ejercicios_completados = datos["ejercicios_completados"]
+
+    def guardar_en_db(self):
+        if USUARIO.id:
+            db.actualizar_progreso(
+                USUARIO.id, self.racha_dias, self.ultima_fecha,
+                self.segundos_ejercicios, self.segundos_chat, self.ejercicios_completados
+            )
 
     def registrar_actividad_diaria(self):
         hoy = datetime.now().date()
@@ -58,6 +76,7 @@ class ControladorProgreso:
         elif diferencia > 1:
             self.racha_dias = 1
             self.ultima_fecha = hoy
+        self.guardar_en_db()
 
     def sumar_tiempo_ejercicio(self, segundos):
         self.segundos_ejercicios += segundos
@@ -71,23 +90,39 @@ class ControladorProgreso:
         totales = self.segundos_ejercicios + self.segundos_chat
         return round(totales / 60, 1)
 
+
 USUARIO = UsuarioActual()
 PROGRESO = ControladorProgreso()
+
 
 class ControladorRecuperacion:
     def __init__(self):
         self.fecha_inicio = None
-        self.dinero_diario = 0.0
+        self.dinero_diario = 150.0
         self.sustancia = "Sustancia"
+
+    def cargar_desde_db(self, usuario_id):
+        datos = db.obtener_recuperacion(usuario_id)
+        if datos:
+            self.fecha_inicio = datos["fecha_inicio"]
+            self.dinero_diario = float(datos["dinero_diario"])
+        else:
+            self.fecha_inicio = None
 
     def iniciar_sobriedad(self, gasto_diario=150.0):
         self.fecha_inicio = datetime.now()
         self.dinero_diario = gasto_diario
-        
+        if USUARIO.id:
+            db.guardar_recuperacion(USUARIO.id, self.fecha_inicio, self.dinero_diario)
+
     def reiniciar_contador(self):
         self.fecha_inicio = datetime.now()
+        if USUARIO.id:
+            db.guardar_recuperacion(USUARIO.id, self.fecha_inicio, self.dinero_diario)
+
 
 RECUPERACION = ControladorRecuperacion()
+
 
 # =============================================================
 # CLASE BASE Y PANTALLAS
@@ -101,25 +136,64 @@ class BaseScreen(MDScreen):
 
 
 class LoginScreen(BaseScreen):
+    def mostrar_alerta(self, titulo, texto):
+        dialogo = MDDialog(
+            title=titulo,
+            text=texto,
+            buttons=[MDRaisedButton(text="OK", on_release=lambda x: dialogo.dismiss())]
+        )
+        dialogo.open()
+
     def iniciar_sesion(self, correo, password):
-        if correo.strip():
-            USUARIO.correo = correo.strip()
-            nombre_raw = correo.split('@')[0].split('.')[0].split('_')[0]
-            USUARIO.nombre = nombre_raw.capitalize()[:12]
-        self.ir_a_pantalla('home')
+        correo = correo.strip()
+        password = password.strip()
+        if not correo or not password:
+            self.mostrar_alerta("Campos vacíos", "Por favor ingresa tu correo y contraseña.")
+            return
+
+        usuario = db.verificar_login(correo, password)
+        if usuario:
+            USUARIO.id = usuario["id"]
+            USUARIO.nombre = usuario["nombre"]
+            USUARIO.correo = usuario["correo"]
+            PROGRESO.cargar_desde_db(USUARIO.id)
+            RECUPERACION.cargar_desde_db(USUARIO.id)
+            self.ir_a_pantalla('home')
+        else:
+            self.mostrar_alerta("Error de acceso", "Correo o contraseña incorrectos.")
 
 
 class RegisterScreen(BaseScreen):
     def ir_a_login(self):
         self.ir_a_pantalla('login')
 
+    def mostrar_alerta(self, titulo, texto):
+        dialogo = MDDialog(
+            title=titulo,
+            text=texto,
+            buttons=[MDRaisedButton(text="OK", on_release=lambda x: dialogo.dismiss())]
+        )
+        dialogo.open()
+
     def registrar_cuenta(self, nombre, correo, password):
-        if nombre.strip():
-            primer_nombre = nombre.strip().split()[0]
-            USUARIO.nombre = primer_nombre[:12]
-        if correo.strip():
-            USUARIO.correo = correo.strip()
-        self.ir_a_pantalla('home')
+        nombre = nombre.strip()
+        correo = correo.strip()
+        password = password.strip()
+
+        if not nombre or not correo or not password:
+            self.mostrar_alerta("Campos vacíos", "Completa todos los campos para registrarte.")
+            return
+
+        nuevo_id = db.registrar_usuario(nombre, correo, password)
+        if nuevo_id:
+            USUARIO.id = nuevo_id
+            USUARIO.nombre = nombre.split()[0][:12]
+            USUARIO.correo = correo
+            PROGRESO.cargar_desde_db(USUARIO.id)
+            RECUPERACION.cargar_desde_db(USUARIO.id)
+            self.ir_a_pantalla('home')
+        else:
+            self.mostrar_alerta("Error", "No se pudo crear la cuenta. Es posible que el correo ya esté registrado.")
 
 
 class HomeScreen(BaseScreen):
@@ -152,7 +226,61 @@ class HomeScreen(BaseScreen):
         webbrowser.open("tel:8009112000")
 
 
-class MoodRegisterScreen(BaseScreen): pass
+class MoodRegisterScreen(BaseScreen):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.estado_seleccionado = None
+
+    def seleccionar_estado(self, estado):
+        self.estado_seleccionado = estado
+        if 'lbl_estado_seleccionado' in self.ids:
+            self.ids.lbl_estado_seleccionado.text = f"Estado seleccionado: {estado}"
+
+    def guardar_animo(self):
+        if not self.estado_seleccionado:
+            dialogo = MDDialog(
+                title="Selecciona un estado",
+                text="Por favor elige cómo te sientes antes de guardar.",
+                buttons=[MDRaisedButton(text="OK", on_release=lambda x: dialogo.dismiss())]
+            )
+            dialogo.open()
+            return
+
+        nota = ""
+        if 'input_nota_animo' in self.ids:
+            nota = self.ids.input_nota_animo.text.strip()
+
+        exito = False
+        if USUARIO.id:
+            exito = db.guardar_estado_animo(USUARIO.id, self.estado_seleccionado, nota)
+
+        if exito:
+            PROGRESO.registrar_actividad_diaria()
+            self.estado_seleccionado = None
+            if 'input_nota_animo' in self.ids:
+                self.ids.input_nota_animo.text = ""
+            if 'lbl_estado_seleccionado' in self.ids:
+                self.ids.lbl_estado_seleccionado.text = "Selecciona cómo te sientes hoy"
+
+            dialogo = MDDialog(
+                title="¡Registro guardado!",
+                text="Tu estado de ánimo se ha guardado correctamente.",
+                buttons=[MDRaisedButton(text="ACEPTAR", on_release=lambda x: self._cerrar_y_volver(dialogo))]
+            )
+            dialogo.open()
+        else:
+            dialogo = MDDialog(
+                title="Error",
+                text="No se pudo guardar el registro en la base de datos.",
+                buttons=[MDRaisedButton(text="OK", on_release=lambda x: dialogo.dismiss())]
+            )
+            dialogo.open()
+
+    def _cerrar_y_volver(self, dialogo):
+        dialogo.dismiss()
+        self.ir_a_pantalla('home')
+
+
 class ExercisesScreen(BaseScreen):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -178,6 +306,7 @@ class ExercisesScreen(BaseScreen):
 
     def on_leave(self):
         self.detener_sonido()
+
 
 class ExerciseDetailScreen(BaseScreen):
     def __init__(self, **kwargs):
@@ -227,8 +356,8 @@ class ExerciseDetailScreen(BaseScreen):
             if self.evento_clock:
                 self.evento_clock.cancel()
             if self.segundos_sesion > 0:
-                PROGRESO.sumar_tiempo_ejercicio(self.segundos_sesion)
                 PROGRESO.ejercicios_completados += 1
+                PROGRESO.sumar_tiempo_ejercicio(self.segundos_sesion)
             self.ids.btn_inicio.text = "COMENZAR"
             self.ids.lbl_instruccion.text = "¡Excelente trabajo! Tiempo guardado."
             self.ids.lbl_contador.text = "4-7-8"
@@ -259,8 +388,8 @@ class GroundingScreen(BaseScreen):
             self.paso_actual += 1
             self._actualizar_vista()
         else:
-            PROGRESO.sumar_tiempo_ejercicio(120)
             PROGRESO.ejercicios_completados += 1
+            PROGRESO.sumar_tiempo_ejercicio(120)
             dialogo = MDDialog(
                 title="¡Ejercicio Completado!",
                 text="Has completado la técnica de Anclaje. Estás presente y a salvo aquí y ahora.",
@@ -337,8 +466,8 @@ class MuscularScreen(BaseScreen):
             if self.evento_clock:
                 self.evento_clock.cancel()
             if self.segundos_sesion > 0:
-                PROGRESO.sumar_tiempo_ejercicio(self.segundos_sesion)
                 PROGRESO.ejercicios_completados += 1
+                PROGRESO.sumar_tiempo_ejercicio(self.segundos_sesion)
             self.ids.btn_inicio_muscular.text = "COMENZAR"
             self.ids.lbl_instruccion_muscular.text = "Presiona Comenzar para guiar la relajación"
             self.ids.lbl_contador_muscular.text = "Relajación"
@@ -351,7 +480,6 @@ class MuscularScreen(BaseScreen):
 class ActivitiesScreen(BaseScreen):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        # Ya no necesitamos self.indice_afirmacion porque lo haremos al azar
         self.afirmaciones = [
             "✨ Mis emociones son válidas y está bien sentirme así.",
             "🌿 Este momento pasará y volveré a sentir tranquilidad.",
@@ -366,6 +494,7 @@ class ActivitiesScreen(BaseScreen):
         if texto:
             card = self.ids.globo_card
             anim = Animation(y=card.y + 120, opacity=0, d=1.2)
+
             def _reset_globo(*args):
                 card.y -= 120
                 card.opacity = 1
@@ -377,64 +506,55 @@ class ActivitiesScreen(BaseScreen):
                     buttons=[MDRaisedButton(text="GRACIAS", on_release=lambda x: dialogo.dismiss())]
                 )
                 dialogo.open()
-            
+
             anim.bind(on_complete=_reset_globo)
             anim.start(card)
 
     def siguiente_afirmacion(self):
         nueva_afirmacion = random.choice(self.afirmaciones)
-        
-        # Bucle para asegurar que no se repita la afirmación actual
         while nueva_afirmacion == self.ids.lbl_afirmacion.text:
             nueva_afirmacion = random.choice(self.afirmaciones)
-            
+
         self.ids.lbl_afirmacion.text = nueva_afirmacion
         PROGRESO.sumar_tiempo_ejercicio(15)
 
     def explotar_burbuja(self, btn, emoji):
-        # 1. Evitar que el botón haga algo si ya está presionado (verde)
         if btn.disabled:
             return
-            
-        # 2. Deshabilitar el botón temporalmente
+
         btn.disabled = True
-        
-        # 3. Sumar el punto y cambiar a positivo
         btn.text = f"✨ {emoji}"
-        btn.md_bg_color = (0.3, 0.8, 0.4, 1)  # Color verde
+        btn.md_bg_color = (0.3, 0.8, 0.4, 1)
         self.burbujas_explotadas += 1
         self.ids.lbl_burbujas_status.text = f"🫧 Burbujas liberadas: {self.burbujas_explotadas}"
         PROGRESO.sumar_tiempo_ejercicio(10)
-        
-        # 4. Iniciar el temporizador de 10 segundos para restaurar
+
         Clock.schedule_once(lambda dt: self.restaurar_burbuja(btn), 10)
 
     def restaurar_burbuja(self, btn):
-        # Palabras negativas al azar
         palabras_negativas = ["💭 Estrés", "💭 Miedo", "💭 Dudas", "💭 Ansiedad", "💭 Enojo"]
         btn.text = random.choice(palabras_negativas)
-        
-        # Restaurar al color original morado (ajusta estos valores si tu morado es distinto)
-        btn.md_bg_color = (0.5, 0.2, 0.8, 1) 
-        
-        # Volver a habilitar el botón
+        btn.md_bg_color = (0.5, 0.2, 0.8, 1)
         btn.disabled = False
 
     def guardar_gratitud(self):
         texto = self.ids.input_gratitud.text.strip()
         if texto:
+            if USUARIO.id:
+                db.guardar_gratitud(USUARIO.id, texto)
             self.ids.input_gratitud.text = ""
-            PROGRESO.sumar_tiempo_ejercicio(60)
             PROGRESO.ejercicios_completados += 1
+            PROGRESO.sumar_tiempo_ejercicio(60)
             dialogo = MDDialog(
                 title="📓 Gratitud Guardada",
                 text="Reconocer las cosas buenas alimenta tu bienestar emocional.",
                 buttons=[MDRaisedButton(text="ACEPTAR", on_release=lambda x: dialogo.dismiss())]
             )
             dialogo.open()
-            
+
+
 # =============================================================
-# PANTALLA DE CHAT CORREGIDA (DISEÑO LIMPIO Y FLUIDO) 💬
+# PANTALLA DE CHAT (CON CARGA DE HISTORIAL DESDE MYSQL) 💬
 # =============================================================
 class ChatScreen(BaseScreen):
     def __init__(self, **kwargs):
@@ -446,10 +566,29 @@ class ChatScreen(BaseScreen):
     def on_enter(self):
         self.segundos_chat_sesion = 0
         self.evento_timer_chat = Clock.schedule_interval(self._cronometro_chat, 1)
+        self.cargar_historial()
 
-        if not self.ids.chat_container.children:
-            bienvenida = f"Hola {USUARIO.nombre}, soy Hanni. Qué gusto verte por aquí. Este es tu espacio seguro. ¿Cómo te sientes hoy o qué tienes en mente?"
-            self.agregar_burbuja_chat(bienvenida, es_usuario=False)
+    def cargar_historial(self):
+        if not USUARIO.id:
+            return
+
+        self.ids.chat_container.clear_widgets()
+        self.historial_conversacion.clear()
+        mensajes = db.obtener_historial_chat(USUARIO.id)
+
+        if not mensajes:
+            self.agregar_burbuja_chat("Hola, soy Hanni. ¿Cómo te sientes hoy?", es_usuario=False)
+            return
+
+        for msg in mensajes:
+            es_usuario = (msg['remitente'] == 'usuario')
+            texto = msg['mensaje']
+            self.agregar_burbuja_chat(texto, es_usuario=es_usuario)
+
+            if es_usuario:
+                self.historial_conversacion.append(f"Usuario ({USUARIO.nombre}): {texto}")
+            else:
+                self.historial_conversacion.append(f"Hanni: {texto}")
 
     def _cronometro_chat(self, dt):
         self.segundos_chat_sesion += 1
@@ -487,20 +626,19 @@ class ChatScreen(BaseScreen):
             f"5. SEGURIDAD CRÍTICA: Nunca des diagnósticos médicos ni recetes medicamentos.\n"
             f"6. FORMATO ESTRICTO: NO uses emojis, NO uses asteriscos (**), ni texto en negrita. Responde ÚNICAMENTE con texto plano normal (puedes usar guiones '-' para listas), ya que el sistema no soporta renderizar emojis ni formatos especiales."
         )
+
     def _procesar_respuesta_ia(self, mensaje_usuario):
-        import time
         import urllib.request
         import json
-        
+
         Clock.schedule_once(lambda dt: self.agregar_burbuja_chat("Escribiendo...", es_usuario=False, es_temporal=True))
 
         respuesta_final = ""
         exito = False
 
-        # 1. INTENTO PRINCIPAL CON GOOGLE GEMINI (Modelos oficiales y rápidos)
+        # 1. INTENTO PRINCIPAL CON GOOGLE GEMINI
         if API_KEY_GEMINI and API_KEY_GEMINI != "TU_API_KEY_AQUI":
             try:
-                # Inicialización limpia sin parámetros que rompan la librería
                 client = genai.Client(api_key=API_KEY_GEMINI)
 
                 contenido_chat = []
@@ -508,7 +646,6 @@ class ChatScreen(BaseScreen):
                     contenido_chat.append(msg)
                 contenido_chat.append(f"Usuario ({USUARIO.nombre}): {mensaje_usuario}")
 
-                # Usamos los nombres correctos y oficiales de la API de Gemini
                 modelos = ["gemini-1.5-flash", "gemini-1.5-flash-8b"]
 
                 for modelo in modelos:
@@ -533,17 +670,17 @@ class ChatScreen(BaseScreen):
             except Exception as e:
                 print(f"[ERROR CLIENTE GEMINI]: {e}")
 
-        # 2. RESPALDO IA EN LA NUBE (Entra en acción si Google se satura, evita respuestas repetidas)
+        # 2. RESPALDO IA EN LA NUBE
         if not exito:
             print("[INFO] Usando IA dinámica de respaldo...")
             try:
                 mensajes_api = [{"role": "system", "content": self._construir_personalidad_ia()}]
-                
+
                 for msg in self.historial_conversacion[-6:]:
                     rol = "assistant" if msg.startswith("Hanni:") else "user"
                     texto_limpio = msg.split(": ", 1)[-1]
                     mensajes_api.append({"role": rol, "content": texto_limpio})
-                    
+
                 mensajes_api.append({"role": "user", "content": mensaje_usuario})
 
                 req = urllib.request.Request(
@@ -555,8 +692,7 @@ class ChatScreen(BaseScreen):
                     }).encode("utf-8"),
                     headers={"Content-Type": "application/json"}
                 )
-                
-                # Tiempo de espera máximo de 10 segundos para no congelar la app
+
                 with urllib.request.urlopen(req, timeout=10) as resp:
                     datos = json.loads(resp.read().decode("utf-8"))
                     respuesta_final = datos["choices"][0]["message"]["content"].strip()
@@ -565,14 +701,19 @@ class ChatScreen(BaseScreen):
             except Exception as err_backup:
                 print(f"[ERROR RESPALDO IA]: {err_backup}")
 
-        # 3. ÚLTIMO RECURSO (Solo si te quedas sin WiFi / Datos móviles)
+        # 3. ÚLTIMO RECURSO
         if not exito:
             respuesta_final = f"Te leo con mucha atención, {USUARIO.nombre}. Parece que mi conexión a internet falló, pero aquí estoy contigo. ¿Cómo te sientes ahorita?"
 
         self.historial_conversacion.append(f"Usuario ({USUARIO.nombre}): {mensaje_usuario}")
         self.historial_conversacion.append(f"Hanni: {respuesta_final}")
 
+        if USUARIO.id:
+            db.guardar_mensaje_chat(USUARIO.id, "usuario", mensaje_usuario)
+            db.guardar_mensaje_chat(USUARIO.id, "ia", respuesta_final)
+
         Clock.schedule_once(lambda dt: self._reemplazar_temporal_y_mostrar(respuesta_final))
+
     def agregar_burbuja_chat(self, texto, es_usuario, es_temporal=False):
         from kivymd.uix.card import MDCard
         from kivymd.uix.label import MDLabel
@@ -625,6 +766,7 @@ class ChatScreen(BaseScreen):
 
         self.agregar_burbuja_chat(respuesta, es_usuario=False)
 
+
 class ProfileScreen(BaseScreen):
     nombre_usuario = StringProperty("Usuario")
     correo_usuario = StringProperty("usuario@correo.com")
@@ -634,22 +776,37 @@ class ProfileScreen(BaseScreen):
         self.correo_usuario = USUARIO.correo
         self.ids.lbl_racha_dias.text = f"🔥 Racha actual: {PROGRESO.racha_dias} Días Consecutivos"
         self.ids.lbl_ejercicios_num.text = f"🏋️ Ejercicios completados: {PROGRESO.ejercicios_completados}"
-        
-        # 1. Calculamos los tiempos forzándolos a enteros (sin decimales)
+
         tiempo_total = int(PROGRESO.get_minutos_totales())
         tiempo_ejercicios = int(PROGRESO.segundos_ejercicios / 60)
         tiempo_chat = int(PROGRESO.segundos_chat / 60)
-        
-        # 2. Actualizamos los textos con las variables limpias
+
         self.ids.lbl_tiempo_total.text = f"⏱️ Tiempo total de bienestar: {tiempo_total} minutos"
         self.ids.lbl_desglose.text = f"• Ejercicios: {tiempo_ejercicios} min\n• Chat con IA: {tiempo_chat} min"
 
 
 class SettingsScreen(BaseScreen):
     def limpiar_historial(self):
+        if not USUARIO.id:
+            return
+
+        exito = db.limpiar_historial_chat(USUARIO.id)
+
+        if exito:
+            if self.manager.has_screen("chat"):
+                chat_screen = self.manager.get_screen("chat")
+                chat_screen.ids.chat_container.clear_widgets()
+                chat_screen.historial_conversacion.clear()
+
+            texto_dialogo = "Se han eliminado las conversaciones anteriores con el asistente de forma segura."
+            titulo_dialogo = "Historial borrado"
+        else:
+            texto_dialogo = "No se pudo eliminar el historial en la base de datos."
+            titulo_dialogo = "Error"
+
         dialogo = MDDialog(
-            title="Historial borrado",
-            text="Se han eliminado las conversaciones anteriores con el asistente de forma segura.",
+            title=titulo_dialogo,
+            text=texto_dialogo,
             buttons=[
                 MDRaisedButton(
                     text="ENTENDIDO",
@@ -658,6 +815,7 @@ class SettingsScreen(BaseScreen):
             ]
         )
         dialogo.open()
+
 
 class RecoveryScreen(BaseScreen):
     def on_enter(self):
@@ -673,14 +831,14 @@ class RecoveryScreen(BaseScreen):
             self.ids.lbl_tiempo.text = "Aún no has iniciado"
             self.ids.lbl_ahorro.text = "$0.00"
             return
-        
+
         dif = datetime.now() - RECUPERACION.fecha_inicio
         dias = dif.days
         horas, resto = divmod(dif.seconds, 3600)
         minutos, segundos = divmod(resto, 60)
-        
+
         ahorro_total = (dias + (horas / 24)) * RECUPERACION.dinero_diario
-        
+
         self.ids.lbl_tiempo.text = f"{dias}d {horas}h {minutos}m {segundos}s"
         self.ids.lbl_ahorro.text = f"${ahorro_total:.2f}"
 

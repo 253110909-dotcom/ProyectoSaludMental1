@@ -385,7 +385,7 @@ ScreenManager:
             pantalla_actual: 'home'
 
 # -------------------------------------------------------------
-# 4. REGISTRO DE ÁNIMO
+# 4. REGISTRO DE ÁNIMO (CONECTADO A MYSQL)
 # -------------------------------------------------------------
 <MoodRegisterScreen>:
     name: 'mood_register'
@@ -406,6 +406,40 @@ ScreenManager:
                 height: self.minimum_height
 
                 MDLabel:
+                    id: lbl_estado_seleccionado
+                    text: "Selecciona cómo te sientes hoy"
+                    font_style: "Subtitle1"
+                    bold: True
+                    halign: "center"
+                    size_hint_y: None
+                    height: "30dp"
+
+                MDBoxLayout:
+                    orientation: 'horizontal'
+                    spacing: "12dp"
+                    size_hint_y: None
+                    height: "56dp"
+                    adaptive_width: True
+                    pos_hint: {"center_x": .5}
+
+                    MDIconButton:
+                        icon: "emoticon-happy-outline"
+                        user_font_size: "36sp"
+                        on_release: root.seleccionar_estado("Feliz")
+                    MDIconButton:
+                        icon: "emoticon-neutral-outline"
+                        user_font_size: "36sp"
+                        on_release: root.seleccionar_estado("Normal")
+                    MDIconButton:
+                        icon: "emoticon-sad-outline"
+                        user_font_size: "36sp"
+                        on_release: root.seleccionar_estado("Triste")
+                    MDIconButton:
+                        icon: "emoticon-angry-outline"
+                        user_font_size: "36sp"
+                        on_release: root.seleccionar_estado("Enojado")
+
+                MDLabel:
                     text: "¿Qué está desencadenando esto?"
                     font_style: "Subtitle2"
                     theme_text_color: "Secondary"
@@ -419,12 +453,16 @@ ScreenManager:
                     height: "40dp"
                     MDRoundFlatButton:
                         text: "Escuela"
+                        on_release: input_nota_animo.text = (input_nota_animo.text + " #Escuela").strip()
                     MDRoundFlatButton:
                         text: "Trabajo"
+                        on_release: input_nota_animo.text = (input_nota_animo.text + " #Trabajo").strip()
                     MDRoundFlatButton:
                         text: "Familia"
+                        on_release: input_nota_animo.text = (input_nota_animo.text + " #Familia").strip()
 
                 MDTextField:
+                    id: input_nota_animo
                     hint_text: "Desahógate un poco más aquí (opcional)..."
                     multiline: True
                     max_text_length: 200
@@ -434,7 +472,7 @@ ScreenManager:
                     text: "Guardar registro"
                     size_hint_x: 1
                     height: "48dp"
-                    on_release: root.ir_a_pantalla('home')
+                    on_release: root.guardar_animo()
 
 # -------------------------------------------------------------
 # 5. CATÁLOGO DE EJERCICIOS
@@ -731,7 +769,6 @@ ScreenManager:
                         id: input_preocupacion
                         hint_text: "Ej: Tengo examen mañana..."
                         mode: "rectangle"
-                        # Colores oscuros agregados para que se lea bien
                         text_color_normal: 0.1, 0.1, 0.1, 1
                         hint_text_color_normal: 0.4, 0.4, 0.4, 1
 
@@ -830,7 +867,6 @@ ScreenManager:
                         id: input_gratitud
                         hint_text: "Ej: Tuve tiempo de ver una película..."
                         mode: "rectangle"
-                        # Colores oscuros agregados para que se lea bien
                         text_color_normal: 0.1, 0.1, 0.1, 1
                         hint_text_color_normal: 0.4, 0.4, 0.4, 1
 
@@ -1111,8 +1147,9 @@ ScreenManager:
                     height: "48dp"
                     on_release: root.ir_a_pantalla('login')
 
-
-
+# -------------------------------------------------------------
+# 11. MI RECUPERACIÓN
+# -------------------------------------------------------------
 <RecoveryScreen>:
     name: 'recovery'
     MDBoxLayout:
